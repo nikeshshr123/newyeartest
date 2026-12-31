@@ -362,7 +362,7 @@ function applyState(next) {
 
   if (role === 'user' && next.handAsk && !prev.handAsk) ask(next.adminName + ' would like to hold your hand', 'Yes ❤', 'Not now', (yes) => act('answerHand', { yes }));
   if (!next.handAsk && prev.handAsk && role === 'user') $('prompt').hidden = true;
-  if (next.holding && !prev.holding) toast('Holding hands ❤');
+  if (next.holding && !prev.holding) toast(role === 'user' ? 'Holding hands ❤ — ' + next.adminName + ' leads the way' : 'Holding hands ❤ — you lead the way', 4500);
   if (!next.holding && prev.holding) toast('Hands let go');
 
   for (const r of ['user', 'admin']) {
@@ -492,9 +492,9 @@ function tick(now) {
   if (keys.has('arrowup') || keys.has('w')) iy += 1;
   if (keys.has('arrowdown') || keys.has('s')) iy -= 1;
   const mag = Math.min(1, Math.hypot(ix, iy)), walking = mag > 0.12 && !busy && me.pose === 'free';
-  const follower = state.holding && state.online[other] && !(walking && !(role === 'user' && remote.lead && now - remote.at < 500));
-  if (state.holding && state.online[other] && follower) {
-    // walk at their side, hand in hand
+  // Hand in hand, he leads and she walks at his side; once hands are let go, each walks freely again.
+  const follower = state.holding && state.online[other] && role === 'user';
+  if (follower) {
     const s = role === 'user' ? -1 : 1, tx = them.x + Math.cos(them.ry) * 0.62 * s, tz = them.z - Math.sin(them.ry) * 0.62 * s;
     const k = 1 - Math.exp(-dt * 9);
     me.x = lerp(me.x, tx, k); me.z = lerp(me.z, tz, k); me.ry = turn(me.ry, them.ry, k); me.mv = them.mv || Math.hypot(tx - me.x, tz - me.z) > 0.25;
