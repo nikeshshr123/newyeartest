@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Paris</title>
+<style>
+  @font-face { font-family: "Great Vibes"; src: url(/fonts/great-vibes-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+  :root { --accent: #ffc2dc; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #060614; color: #fff; overscroll-behavior: none;
+    font: 15px/1.4 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  button { font: inherit; cursor: pointer; }
+  .pill { min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35); color: #fff;
+    background: rgba(14, 12, 44, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .pill.main { background: #fff; color: #1a1440; border-color: #fff; font-weight: 600; }
+  .pill.love { background: #e0437a; border-color: #e0437a; font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .top { position: fixed; left: 0; right: 0; top: 0; display: flex; gap: 8px; align-items: flex-start; padding: calc(10px + env(safe-area-inset-top)) 12px 0; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  #status { flex: 1; min-height: 36px; padding: 8px 14px; border-radius: 18px; background: rgba(14, 12, 44, .62); font-size: 13px; pointer-events: none; }
+  #leave { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+
+  .actions { position: fixed; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; max-width: 56vw; }
+  #stick { position: fixed; left: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); width: 124px; height: 124px; border-radius: 50%; touch-action: none;
+    background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .3); }
+  #knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(255, 255, 255, .55); pointer-events: none; }
+  .help { position: fixed; left: 0; right: 0; bottom: calc(158px + env(safe-area-inset-bottom)); text-align: center; font-size: 12px; opacity: .7; pointer-events: none; padding: 0 12px; transition: opacity 1s ease; }
+
+  #toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); max-width: 88vw; padding: 12px 20px; border-radius: 16px; text-align: center;
+    background: rgba(14, 12, 44, .82); font-size: 16px; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+  #toast.on { opacity: 1; }
+  #bubble { position: fixed; left: 0; top: 0; max-width: 240px; padding: 10px 14px; border-radius: 16px; background: #fff; color: #1a1440; font-weight: 600; text-align: center;
+    transform: translate(-50%, -100%); pointer-events: none; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+  #bubble::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
+  #banner { position: fixed; left: 0; right: 0; top: 26%; text-align: center; padding: 0 16px; pointer-events: none; opacity: 0; transition: opacity 1.2s ease;
+    font-family: "Great Vibes", "Segoe Script", cursive; font-size: clamp(40px, 12vw, 90px); text-shadow: 0 0 26px #ff4f93, 0 2px 10px #000; }
+  #banner.on { opacity: 1; }
+
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; padding: 20px 18px calc(22px + env(safe-area-inset-bottom)); text-align: center;
+    background: linear-gradient(rgba(10, 8, 34, 0), rgba(10, 8, 34, .94) 28%); }
+  .sheet p { margin: 0 0 14px; font-size: 18px; }
+  .sheet .row { display: flex; gap: 10px; justify-content: center; }
+  .sheet .pill { min-width: 120px; }
+
+  .gate { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: #060614; transition: opacity .9s ease; }
+  .gate.gone { opacity: 0; pointer-events: none; }
+  .gate h1 { margin: 0 0 12px; font-family: "Great Vibes", "Segoe Script", cursive; font-weight: 400; font-size: clamp(44px, 13vw, 90px); }
+  .gate p { margin: 0 0 18px; opacity: .85; }
+  .gate a { color: var(--accent); }
+  @media (hover: hover) and (pointer: fine) { .help.touch { display: none; } }
+  @media (hover: none) { .help.keys { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Paris at night: the Eiffel Tower, a lawn, a café. Your avatar walks here."></canvas>
+
+<div class="top">
+  <div id="status" role="status"></div>
+  <button id="leave" class="pill" type="button">Leave</button>
+</div>
+
+<div id="stick" aria-label="Move: drag in the direction you want to walk"><div id="knob"></div></div>
+<p class="help touch">Left circle: walk · drag the view: look around · pinch: zoom</p>
+<p class="help keys">Arrow keys or W A S D: walk · drag: look around · scroll: zoom</p>
+
+<div class="actions">
+  <button id="btnPropose" class="pill love" type="button" hidden>Propose</button>
+  <button id="btnHand" class="pill" type="button" hidden>Ask to hold hands</button>
+  <button id="btnLetGo" class="pill" type="button" hidden>Let go</button>
+  <button id="btnSit" class="pill" type="button" hidden>Sit at the café</button>
+  <button id="btnStand" class="pill" type="button" hidden>Stand up</button>
+  <button id="btnPhoto" class="pill" type="button">Take a picture</button>
+</div>
+
+<div id="bubble" hidden></div>
+<div id="banner"></div>
+<div id="toast" role="status"></div>
+
+<div id="prompt" class="sheet" role="dialog" aria-modal="true" aria-labelledby="promptText" hidden>
+  <p id="promptText"></p>
+  <div class="row">
+    <button id="promptNo" class="pill" type="button"></button>
+    <button id="promptYes" class="pill love" type="button"></button>
+  </div>
+</div>
+
+<div id="gate" class="gate">
+  <div>
+    <h1>Paris</h1>
+    <p id="gateText">Taking you there…</p>
+  </div>
+</div>
+
+<script async src="/vendor/es-module-shims.js"></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three.min.js" } }</script>
+<script src="/themes.js"></script>
+<script type="module" src="/paris.js"></script>
+</body>
+</html>

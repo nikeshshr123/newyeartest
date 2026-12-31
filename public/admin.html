@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Admin — Garden Letter</title>
+<style>
+  :root { --bg: #f5f3f8; --panel: #fff; --ink: #1d1830; --muted: #6b6580; --line: #ddd8e8; --brand: #5b3fd1; --danger: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  p.note { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+  [hidden] { display: none !important; }
+
+  .gate { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  .gate form { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+  .gate h1 { margin-bottom: 6px; }
+
+  header.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header.bar h1 { flex: 1; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; max-width: 1180px; margin: 0 auto; padding: 20px; align-items: start; }
+  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  aside { position: sticky; top: 74px; }
+  .phone { width: 100%; aspect-ratio: 9 / 18; border: 0; border-radius: 22px; background: #111; box-shadow: 0 10px 30px rgba(30, 20, 70, .25); }
+
+  label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 5px; }
+  input[type=text], input[type=password], textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; font: inherit; color: inherit; background: #fff;
+  }
+  textarea { min-height: 220px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, .swatch:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  button { font: inherit; cursor: pointer; border-radius: 9px; padding: 9px 16px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  button:hover { background: #f1eef8; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  button.primary:hover { background: #4a31b3; }
+  button.danger { color: var(--danger); }
+  a.link { color: var(--brand); text-decoration: none; font-weight: 600; }
+  .msg { font-size: 13px; min-height: 20px; margin: 10px 0 0; }
+  .msg.bad { color: var(--danger); }
+  .msg.good { color: #1b7a3d; }
+
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .photo-grid figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #faf9fc; }
+  .photo-grid figure.main { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
+  .photo-grid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #eee; }
+  .photo-grid figcaption { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; font-size: 12px; align-items: center; }
+  .photo-grid figcaption b { flex: 1; color: var(--brand); }
+  .photo-grid button { padding: 3px 8px; font-size: 12px; }
+  audio { width: 100%; }
+  img.eyes { display: block; width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 10px; }
+  .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=range] { width: 100%; }
+
+  .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .swatch { padding: 0; overflow: hidden; text-align: left; border-width: 2px; }
+  .swatch[aria-pressed=true] { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
+  .swatch .sky { height: 62px; position: relative; }
+  .swatch .dots { position: absolute; left: 8px; bottom: 6px; display: flex; gap: 4px; }
+  .swatch .dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .7); }
+  .swatch span { display: block; padding: 7px 10px; font-size: 13px; font-weight: 600; }
+
+  .paris-card { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; max-width: 1140px; margin: 16px auto 0; padding: 16px 20px;
+    border-radius: 14px; color: #fff; background: linear-gradient(120deg, #5b3fd1, #e0437a); box-shadow: 0 8px 24px rgba(91, 63, 209, .35); }
+  .paris-card strong { display: block; font-size: 18px; }
+  .paris-card span { font-size: 13px; opacity: .9; }
+  .paris-card .enter { padding: 12px 22px; border-radius: 999px; background: #fff; color: #3a1d7a; font-weight: 700; text-decoration: none; }
+  @media (max-width: 1180px) { .paris-card { margin: 16px 20px 0; } }
+  header.bar { flex-wrap: wrap; }
+  button, .enter { min-height: 40px; }
+  label.check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+  .answers { list-style: none; margin: 0 0 10px; padding: 0; max-height: 320px; overflow: auto; }
+  .answers li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .answers b { flex: 1; font-size: 16px; overflow-wrap: anywhere; }
+  .answers time { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .answers button { padding: 4px 10px; font-size: 12px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside { position: static; max-width: 340px; margin: 0 auto; } .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- First run: choose a password -->
+<div id="setupView" class="gate" hidden>
+  <form id="setupForm">
+    <h1>Create your admin password</h1>
+    <p class="note">This is the first time the admin panel has been opened. Choose a password — you will need it to change the site.</p>
+    <label for="setupPass">Password (8 characters or more)</label>
+    <input id="setupPass" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="setupPass2">Repeat password</label>
+    <input id="setupPass2" type="password" autocomplete="new-password" minlength="8" required>
+    <p id="setupMsg" class="msg bad" role="alert"></p>
+    <button class="primary" type="submit">Save password and continue</button>
+  </form>
+</div>
+
+<!-- Login -->
+<div id="loginView" class="gate" hidden>
+  <form id="loginForm">
+    <h1>Admin login</h1>
+    <p class="note">Enter the admin password to edit the site.</p>
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" autocomplete="current-password" required>
+    <p id="loginMsg" class="msg bad" role="alert"></p>
+    <button class="primary" type="submit">Log in</button>
+  </form>
+</div>
+
+<!-- Editor -->
+<div id="editorView" hidden>
+  <header class="bar">
+    <h1>Garden Letter — Admin</h1>
+    <a class="link" href="/" target="_blank" rel="noopener">View site</a>
+    <button id="logout" type="button">Log out</button>
+    <button id="save" class="primary" type="button">Save changes</button>
+  </header>
+
+  <div id="parisCard" class="paris-card" role="status" hidden>
+    <div>
+      <strong id="parisWho"></strong>
+      <span id="parisWhen"></span>
+    </div>
+    <a id="enterParis" class="enter" href="/paris?as=admin" target="_blank" rel="noopener">Enter Paris</a>
+  </div>
+
+  <div class="layout">
+    <div>
+      <section class="panel">
+        <h2>Pictures</h2>
+        <p class="note">The first picture is the main one: the petals form it inside the moon. All of them pass through the rose at the end. With no picture, the petals form a beating heart instead. Portraits with the face near the middle work best.</p>
+        <div id="photoGrid" class="photo-grid"></div>
+        <div class="photo-actions">
+          <button id="pickPhoto" type="button">Add pictures…</button>
+        </div>
+        <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <p id="photoMsg" class="msg"></p>
+        <label for="photoFocus">Move picture up / down inside the oval</label>
+        <input id="photoFocus" type="range" min="0" max="100" step="1">
+      </section>
+
+      <section class="panel">
+        <h2>Music</h2>
+        <p class="note">An MP3 that starts softly when she taps the opening button and loops. Use music you have the right to use. 15 MB at most.</p>
+        <audio id="musicPreview" controls preload="none" hidden></audio>
+        <div class="photo-actions" style="margin-top:10px">
+          <button id="pickMusic" type="button">Choose an MP3…</button>
+          <button id="removeMusic" class="danger" type="button">Remove music</button>
+        </div>
+        <input id="musicFile" type="file" accept="audio/mpeg,.mp3" hidden>
+        <p id="musicMsg" class="msg"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Opening screen</h2>
+        <div class="row">
+          <div><label for="startTitle">Words on the opening screen</label><input id="startTitle" type="text" maxlength="100"></div>
+          <div><label for="startButton">Opening button</label><input id="startButton" type="text" maxlength="30"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Theme</h2>
+        <p class="note">Changes the sky, mountains, flowers and letter colours.</p>
+        <div id="themes" class="themes"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Writing on the main screen</h2>
+        <label for="pageTitle">Browser tab title</label>
+        <input id="pageTitle" type="text" maxlength="80">
+        <label for="headline">Headline</label>
+        <input id="headline" type="text" maxlength="120">
+        <label for="subtitle">Line under the headline</label>
+        <input id="subtitle" type="text" maxlength="300">
+        <div class="row">
+          <div><label for="replayLabel">Replay button</label><input id="replayLabel" type="text" maxlength="30"></div>
+          <div><label for="letterLabel">Letter button</label><input id="letterLabel" type="text" maxlength="30"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Secret code</h2>
+        <p class="note">She must type this code to open the letter. Leave the code empty to open the letter without one.</p>
+        <div class="row">
+          <div><label for="code">Code (digits only)</label><input id="code" type="text" inputmode="numeric" maxlength="8"></div>
+          <div><label for="secretTitle">Box title</label><input id="secretTitle" type="text" maxlength="60"></div>
+        </div>
+        <label for="secretLabel">Label above the box</label>
+        <input id="secretLabel" type="text" maxlength="80">
+        <label for="secretHint">Hint</label>
+        <input id="secretHint" type="text" maxlength="200">
+        <div class="row">
+          <div><label for="openLabel">Open button</label><input id="openLabel" type="text" maxlength="30"></div>
+          <div><label for="wrongCode">Message for a wrong code</label><input id="wrongCode" type="text" maxlength="100"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>The letter</h2>
+        <label for="letterGreeting">Greeting</label>
+        <input id="letterGreeting" type="text" maxlength="80">
+        <label for="letterBody">Letter (leave an empty line between paragraphs)</label>
+        <textarea id="letterBody" maxlength="6000"></textarea>
+        <label for="letterSignature">Signature</label>
+        <input id="letterSignature" type="text" maxlength="80">
+        <label for="nextLabel">Button under the letter</label>
+        <input id="nextLabel" type="text" maxlength="30">
+      </section>
+
+      <section class="panel">
+        <h2>The question after the letter</h2>
+        <p class="note">She types a name and presses the button. The name is saved and listed under “Names entered” below. The page tells her the answer is shared with you.</p>
+        <label for="askTitle">Question</label>
+        <input id="askTitle" type="text" maxlength="140">
+        <label for="askNote">Small note under the question</label>
+        <input id="askNote" type="text" maxlength="160">
+        <div class="row">
+          <div><label for="askPlaceholder">Text inside the empty box</label><input id="askPlaceholder" type="text" maxlength="60"></div>
+          <div><label for="askButton">Button</label><input id="askButton" type="text" maxlength="40"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>The flower made of words</h2>
+        <p class="note">After the name, a rose is written out of this phrase thousands of times, with the picture inside the bloom.</p>
+        <label for="flowerPhrase">Phrase the flower is written with</label>
+        <input id="flowerPhrase" type="text" maxlength="40">
+        <label class="check"><input id="flowerLanguages" type="checkbox"> Also write “I love you” in 50+ languages</label>
+        <label for="flowerIntro">Line shown while the words appear</label>
+        <input id="flowerIntro" type="text" maxlength="120">
+        <label for="finalLine">Last line — write {name} where the typed name should appear</label>
+        <input id="finalLine" type="text" maxlength="160">
+        <p id="saveMsg" class="msg" role="status"></p>
+        <button id="save2" class="primary" type="button">Save changes</button>
+      </section>
+
+      <section class="panel">
+        <h2>Last scene: looking into her eyes</h2>
+        <p class="note">After the rose, a boy sits on a hill at night looking up at her eyes, written out of the sentences below. The scene only appears once you upload the eyes picture — a wide close-up of just the eyes works best.</p>
+        <img id="eyesPreview" class="eyes" alt="Eyes picture" hidden>
+        <div class="photo-actions">
+          <button id="pickEyes" type="button">Choose the eyes picture…</button>
+          <button id="removeEyes" class="danger" type="button" hidden>Remove</button>
+        </div>
+        <input id="eyesFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <p id="eyesMsg" class="msg"></p>
+        <div class="row">
+          <div><label for="boyName">Name shown above the boy</label><input id="boyName" type="text" maxlength="40"></div>
+          <div><label for="gazeNext">Button on the rose that opens this scene</label><input id="gazeNext" type="text" maxlength="40"></div>
+        </div>
+        <label for="gazeSentences">Sentences the eyes are written with (one per line)</label>
+        <textarea id="gazeSentences" maxlength="3000"></textarea>
+        <label for="gazeLine">Line under the scene — {boy} is his name, {name} is the name she typed</label>
+        <input id="gazeLine" type="text" maxlength="160">
+        <p class="note" style="margin-top:12px">Remember to press “Save changes” at the top.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Sleep or Paris</h2>
+        <p class="note">After the last scene she presses Next, types her own name and chooses. <b>Sleep</b> shows your goodnight message. <b>Paris</b> takes her to a live 3D Paris; a banner appears at the top of this page and you press “Enter Paris” to join her as your avatar. Your avatar's name is the “Name shown above the boy” above. Keep this page open so you see the banner.</p>
+        <div class="row">
+          <div><label for="tripNext">Next button after the eyes</label><input id="tripNext" type="text" maxlength="30"></div>
+          <div><label for="tripTitle">Title</label><input id="tripTitle" type="text" maxlength="80"></div>
+        </div>
+        <div class="row">
+          <div><label for="tripNameLabel">Label for her name</label><input id="tripNameLabel" type="text" maxlength="80"></div>
+          <div><label for="tripQuestion">Question</label><input id="tripQuestion" type="text" maxlength="120"></div>
+        </div>
+        <div class="row">
+          <div><label for="sleepLabel">First choice</label><input id="sleepLabel" type="text" maxlength="30"></div>
+          <div><label for="parisLabel">Second choice</label><input id="parisLabel" type="text" maxlength="30"></div>
+        </div>
+        <div class="row">
+          <div><label for="sleepMessage">Goodnight message</label><input id="sleepMessage" type="text" maxlength="160"></div>
+          <div><label for="sleepBack">Button to choose again</label><input id="sleepBack" type="text" maxlength="30"></div>
+        </div>
+        <div class="row">
+          <div><label for="proposeLine">What you say when you propose</label><input id="proposeLine" type="text" maxlength="120"></div>
+          <div><label for="yesLine">What you see if she says yes</label><input id="yesLine" type="text" maxlength="80"></div>
+        </div>
+        <p class="note" style="margin-top:12px">Remember to press “Save changes” at the top.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Names entered</h2>
+        <p class="note">Newest first. Names typed after the letter, and her own name with her choice.</p>
+        <ul id="answers" class="answers"></ul>
+        <p id="answersMsg" class="msg"></p>
+        <button id="refreshAnswers" type="button">Refresh</button>
+        <button id="clearAnswers" class="danger" type="button">Delete all</button>
+      </section>
+
+      <section class="panel">
+        <h2>Change admin password</h2>
+        <form id="passForm">
+          <div class="row">
+            <div><label for="passCurrent">Current password</label><input id="passCurrent" type="password" autocomplete="current-password" required></div>
+            <div><label for="passNext">New password</label><input id="passNext" type="password" autocomplete="new-password" minlength="8" required></div>
+          </div>
+          <p id="passMsg" class="msg" role="status"></p>
+          <button type="submit">Change password</button>
+        </form>
+      </section>
+    </div>
+
+    <aside>
+      <h2>Preview</h2>
+      <p class="note">Updates after you save.</p>
+      <iframe id="preview" class="phone" title="Site preview"></iframe>
+    </aside>
+  </div>
+</div>
+
+<script src="/themes.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const TEXT_FIELDS = ['startTitle', 'startButton', 'pageTitle', 'headline', 'subtitle', 'replayLabel', 'letterLabel', 'code', 'secretTitle',
+    'secretLabel', 'secretHint', 'openLabel', 'wrongCode', 'letterGreeting', 'letterBody', 'letterSignature',
+    'tripNext', 'tripTitle', 'tripNameLabel', 'tripQuestion', 'sleepLabel', 'parisLabel', 'sleepMessage', 'sleepBack', 'proposeLine', 'yesLine',
+    'gazeNext', 'boyName', 'gazeLine', 'gazeSentences', 'nextLabel', 'askTitle', 'askNote', 'askPlaceholder', 'askButton', 'flowerPhrase', 'flowerIntro', 'finalLine'];
+  let chosenTheme = 'twilight';
+
+  async function api(method, url, body, raw) {
+    const opts = { method, headers: {}, credentials: 'same-origin' };
+    if (raw) { opts.body = raw; opts.headers['Content-Type'] = raw.type || 'application/octet-stream'; }
+    else if (body) { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && url !== '/api/admin/login' && url !== '/api/admin/password') { show('loginView'); throw new Error('Please log in again.'); }
+    if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+    return data;
+  }
+  function show(view) {
+    for (const v of ['setupView', 'loginView', 'editorView']) $(v).hidden = v !== view;
+  }
+  function say(id, text, good) {
+    const el = $(id);
+    el.textContent = text;
+    el.className = 'msg ' + (good ? 'good' : 'bad');
+  }
+  function refreshPreview() { $('preview').src = '/?skip=1&v=' + Date.now(); }
+  function drawPhotos(photos) {
+    const grid = $('photoGrid');
+    grid.textContent = '';
+    if (!photos.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'No pictures yet.'; grid.appendChild(p); }
+    photos.forEach((ph, i) => {
+      const fig = document.createElement('figure'), img = document.createElement('img'), cap = document.createElement('figcaption');
+      img.src = '/photo/' + ph.id; img.alt = i === 0 ? 'Main picture' : 'Picture ' + (i + 1);
+      if (i === 0) { fig.className = 'main'; const b = document.createElement('b'); b.textContent = 'Main'; cap.appendChild(b); }
+      else {
+        const mk = document.createElement('button'); mk.type = 'button'; mk.textContent = 'Make main';
+        mk.addEventListener('click', async () => { try { drawPhotos((await api('POST', '/api/admin/photo/main?id=' + ph.id, {})).photos); refreshPreview(); } catch (err) { say('photoMsg', err.message); } });
+        cap.appendChild(mk);
+      }
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = 'Remove';
+      del.setAttribute('aria-label', 'Remove ' + img.alt.toLowerCase());
+      del.addEventListener('click', async () => { try { drawPhotos((await api('DELETE', '/api/admin/photo?id=' + ph.id)).photos); refreshPreview(); } catch (err) { say('photoMsg', err.message); } });
+      cap.appendChild(del);
+      fig.append(img, cap);
+      grid.appendChild(fig);
+    });
+  }
+  function drawEyes(version) {
+    const img = $('eyesPreview');
+    img.hidden = !version; $('removeEyes').hidden = !version;
+    if (version) img.src = '/eyes?v=' + version; else img.removeAttribute('src');
+  }
+  function drawMusic(version) {
+    const a = $('musicPreview');
+    a.hidden = !version; $('removeMusic').hidden = !version;
+    if (version) a.src = '/music?v=' + version; else a.removeAttribute('src');
+  }
+
+  function drawThemes() {
+    const box = $('themes');
+    box.textContent = '';
+    for (const [key, t] of Object.entries(window.THEMES)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch';
+      b.setAttribute('aria-pressed', String(key === chosenTheme));
+      const sky = document.createElement('div');
+      sky.className = 'sky';
+      sky.style.background = 'linear-gradient(' + t.sky.join(',') + ')';
+      const dots = document.createElement('div');
+      dots.className = 'dots';
+      t.flowers.slice(0, 5).forEach((f) => { const i = document.createElement('i'); i.style.background = f.a; dots.appendChild(i); });
+      sky.appendChild(dots);
+      const name = document.createElement('span');
+      name.textContent = t.name;
+      b.append(sky, name);
+      b.addEventListener('click', () => { chosenTheme = key; drawThemes(); });
+      box.appendChild(b);
+    }
+  }
+
+  async function loadEditor() {
+    const s = await api('GET', '/api/admin/settings');
+    for (const f of TEXT_FIELDS) $(f).value = s[f] || '';
+    $('photoFocus').value = s.photoFocus;
+    $('flowerLanguages').checked = s.flowerLanguages !== false;
+    loadAnswers();
+    chosenTheme = window.THEMES[s.theme] ? s.theme : 'twilight';
+    drawThemes();
+    watchParis();
+    drawPhotos(s.photos || []);
+    drawMusic(s.musicVersion);
+    drawEyes(s.eyesVersion);
+    refreshPreview();
+    show('editorView');
+  }
+
+  async function save() {
+    const body = { theme: chosenTheme, photoFocus: Number($('photoFocus').value), flowerLanguages: $('flowerLanguages').checked };
+    for (const f of TEXT_FIELDS) body[f] = $(f).value;
+    try {
+      await api('PUT', '/api/admin/settings', body);
+      say('saveMsg', 'Saved. The site is updated.', true);
+      refreshPreview();
+    } catch (err) { say('saveMsg', err.message); }
+    $('saveMsg').scrollIntoView({ block: 'nearest' });
+  }
+
+  async function loadAnswers() {
+    const list = $('answers');
+    try {
+      const data = await api('GET', '/api/admin/answers');
+      list.textContent = '';
+      say('answersMsg', data.answers.length ? '' : 'No names yet.', true);
+      for (const a of data.answers) {
+        const li = document.createElement('li'), name = document.createElement('b'), when = document.createElement('time'), del = document.createElement('button');
+        name.textContent = a.choice ? a.name + ' — chose ' + (a.choice === 'paris' ? 'Paris' : 'Sleep') : a.name;
+        when.textContent = new Date(a.at).toLocaleString();
+        del.type = 'button'; del.className = 'danger'; del.textContent = 'Delete';
+        del.setAttribute('aria-label', 'Delete ' + a.name);
+        del.addEventListener('click', async () => { await api('DELETE', '/api/admin/answers?id=' + encodeURIComponent(a.id)).catch(() => {}); loadAnswers(); });
+        li.append(name, when, del);
+        list.appendChild(li);
+      }
+    } catch (err) { say('answersMsg', err.message); }
+  }
+  // Watch for her choosing Paris.
+  let lastTrip = 0;
+  async function watchParis() {
+    if ($('editorView').hidden) return;
+    try {
+      const p = await api('GET', '/api/admin/paris');
+      $('parisCard').hidden = !p.waiting;
+      if (p.waiting) {
+        $('parisWho').textContent = '❤ ' + p.name + ' chose Paris' + (p.userOnline ? ' and is there now' : '');
+        $('parisWhen').textContent = (p.userOnline ? 'She is walking around — ' : 'She is not connected right now — ') + 'chosen at ' + new Date(p.at).toLocaleTimeString() + (p.adminOnline ? ' · you are in Paris' : '');
+        if (p.at !== lastTrip) { lastTrip = p.at; document.title = '❤ Paris! — Admin'; loadAnswers(); }
+      }
+    } catch { /* logged out or offline: try again next time */ }
+  }
+  setInterval(watchParis, 4000);
+
+  let clearArmed = false;
+  $('refreshAnswers').addEventListener('click', loadAnswers);
+  $('clearAnswers').addEventListener('click', async () => {
+    if (!clearArmed) { clearArmed = true; $('clearAnswers').textContent = 'Click again to delete all'; setTimeout(() => { clearArmed = false; $('clearAnswers').textContent = 'Delete all'; }, 4000); return; }
+    clearArmed = false; $('clearAnswers').textContent = 'Delete all';
+    await api('DELETE', '/api/admin/answers').catch(() => {});
+    loadAnswers();
+  });
+
+  // Shrink big phone photos in the browser before uploading.
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const scale = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * scale);
+        c.height = Math.round(img.naturalHeight * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not read that picture.'))), 'image/jpeg', 0.9);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that picture. Use a JPG, PNG or WebP file.')); };
+      img.src = url;
+    });
+  }
+
+  $('setupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if ($('setupPass').value !== $('setupPass2').value) return say('setupMsg', 'The two passwords do not match.');
+    try { await api('POST', '/api/admin/setup', { password: $('setupPass').value }); e.target.reset(); await loadEditor(); }
+    catch (err) { say('setupMsg', err.message); }
+  });
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await api('POST', '/api/admin/login', { password: $('loginPass').value }); e.target.reset(); say('loginMsg', ''); await loadEditor(); }
+    catch (err) { say('loginMsg', err.message); }
+  });
+  $('logout').addEventListener('click', async () => { await api('POST', '/api/admin/logout', {}).catch(() => {}); show('loginView'); });
+  $('save').addEventListener('click', save);
+  $('save2').addEventListener('click', save);
+  $('code').addEventListener('input', () => { $('code').value = $('code').value.replace(/\D/g, ''); });
+
+  $('pickPhoto').addEventListener('click', () => $('photoFile').click());
+  $('photoFile').addEventListener('change', async () => {
+    const files = [...$('photoFile').files];
+    if (!files.length) return;
+    say('photoMsg', 'Uploading…', true);
+    try {
+      let photos = null;
+      for (const file of files) photos = (await api('POST', '/api/admin/photo', null, await shrink(file))).photos;
+      drawPhotos(photos);
+      say('photoMsg', files.length > 1 ? 'Pictures added.' : 'Picture added.', true);
+      refreshPreview();
+    } catch (err) { say('photoMsg', err.message); api('GET', '/api/admin/settings').then((s) => drawPhotos(s.photos || [])).catch(() => {}); }
+    $('photoFile').value = '';
+  });
+  $('pickEyes').addEventListener('click', () => $('eyesFile').click());
+  $('eyesFile').addEventListener('change', async () => {
+    const file = $('eyesFile').files[0];
+    if (!file) return;
+    say('eyesMsg', 'Uploading…', true);
+    try { drawEyes((await api('POST', '/api/admin/eyes', null, await shrink(file))).eyesVersion); say('eyesMsg', 'Eyes picture saved.', true); }
+    catch (err) { say('eyesMsg', err.message); }
+    $('eyesFile').value = '';
+  });
+  $('removeEyes').addEventListener('click', async () => {
+    try { await api('DELETE', '/api/admin/eyes'); drawEyes(0); say('eyesMsg', 'Eyes picture removed. The last scene is hidden.', true); }
+    catch (err) { say('eyesMsg', err.message); }
+  });
+  $('pickMusic').addEventListener('click', () => $('musicFile').click());
+  $('musicFile').addEventListener('change', async () => {
+    const file = $('musicFile').files[0];
+    if (!file) return;
+    say('musicMsg', 'Uploading…', true);
+    try { drawMusic((await api('POST', '/api/admin/music', null, file)).musicVersion); say('musicMsg', 'Music saved.', true); }
+    catch (err) { say('musicMsg', err.message); }
+    $('musicFile').value = '';
+  });
+  $('removeMusic').addEventListener('click', async () => {
+    try { await api('DELETE', '/api/admin/music'); drawMusic(0); say('musicMsg', 'Music removed.', true); }
+    catch (err) { say('musicMsg', err.message); }
+  });
+  $('passForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await api('POST', '/api/admin/password', { current: $('passCurrent').value, next: $('passNext').value }); e.target.reset(); say('passMsg', 'Password changed.', true); }
+    catch (err) { say('passMsg', err.message); }
+  });
+
+  (async function boot() {
+    try {
+      const state = await api('GET', '/api/admin/state');
+      if (!state.setUp) show('setupView');
+      else if (!state.loggedIn) show('loginView');
+      else await loadEditor();
+    } catch { show('loginView'); }
+  })();
+})();
+</script>
+</body>
+</html>

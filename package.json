@@ -1,0 +1,9 @@
+{
+  "name": "garden-letter",
+  "version": "1.0.0",
+  "description": "A 3D flower-garden greeting site with an admin panel",
+  "private": true,
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
